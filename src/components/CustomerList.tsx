@@ -1,13 +1,22 @@
 import { useEffect, useState } from 'react';
 import { DataGrid } from '@mui/x-data-grid';
 import type { GridColDef } from '@mui/x-data-grid';
-import { Paper } from '@mui/material';
-import { fetchCustomers } from '../services/api';
+import { Paper, Button, Box, IconButton } from '@mui/material';
+import AddIcon from '@mui/icons-material/Add';
+import EditIcon from '@mui/icons-material/Edit';
+import DeleteIcon from '@mui/icons-material/Delete';
+import { fetchCustomers, addCustomer, updateCustomer, deleteCustomer } from '../services/api';
 import type { Customer } from '../types';
+import CustomerDialog from './CustomerDialog';
+import ConfirmDialog from './ConfirmDialog';
 
 export default function CustomerList() {
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [loading, setLoading] = useState(true);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
+  const [customerToDelete, setCustomerToDelete] = useState<Customer | null>(null);
 
   useEffect(() => {
     loadCustomers();
@@ -25,6 +34,47 @@ export default function CustomerList() {
     }
   };
 
+  const handleAddCustomer = () => {
+    setSelectedCustomer(null);
+    setDialogOpen(true);
+  };
+
+  const handleEditCustomer = (customer: Customer) => {
+    setSelectedCustomer(customer);
+    setDialogOpen(true);
+  };
+
+  const handleDeleteClick = (customer: Customer) => {
+    setCustomerToDelete(customer);
+    setConfirmOpen(true);
+  };
+
+  const handleDeleteConfirm = async () => {
+    if (customerToDelete) {
+      try {
+        await deleteCustomer(customerToDelete._links.self.href);
+        loadCustomers();
+        setConfirmOpen(false);
+        setCustomerToDelete(null);
+      } catch (error) {
+        console.error('Error deleting customer:', error);
+      }
+    }
+  };
+
+  const handleSaveCustomer = async (customer: Omit<Customer, '_links'>) => {
+    try {
+      if (selectedCustomer) {
+        await updateCustomer(selectedCustomer._links.self.href, customer);
+      } else {
+        await addCustomer(customer);
+      }
+      loadCustomers();
+    } catch (error) {
+      console.error('Error saving customer:', error);
+    }
+  };
+
   const columns: GridColDef[] = [
     { field: 'firstname', headerName: 'First Name', width: 150 },
     { field: 'lastname', headerName: 'Last Name', width: 150 },
@@ -33,6 +83,33 @@ export default function CustomerList() {
     { field: 'streetaddress', headerName: 'Street Address', width: 200 },
     { field: 'postcode', headerName: 'Postcode', width: 120 },
     { field: 'city', headerName: 'City', width: 150 },
+    {
+      field: 'actions',
+      headerName: 'Actions',
+      width: 150,
+      sortable: false,
+      filterable: false,
+      renderCell: (params) => (
+        <Box>
+          <IconButton
+            size="small"
+            sx={{ width: 50 }}
+            color="primary"
+            onClick={() => handleEditCustomer(params.row as Customer)}
+          >
+            <EditIcon />
+          </IconButton>
+          <IconButton
+            size="small"
+            sx={{ width: 50 }}
+            color="error"
+            onClick={() => handleDeleteClick(params.row as Customer)}
+          >
+            <DeleteIcon />
+          </IconButton>
+        </Box>
+      ),
+    },
   ];
 
   // below we will have unique id for each row 
@@ -42,19 +119,41 @@ export default function CustomerList() {
   }));
 
   return (
-    <Paper sx={{ height: 'calc(100vh - 64px)', width: '100%' }}>
-      <DataGrid
-        rows={rows}
-        columns={columns}
-        loading={loading}
-        pageSizeOptions={[10, 25, 50]}
-        initialState={{
-          pagination: {
-            paginationModel: { pageSize: 10 },
-          },
-        }}
-        disableRowSelectionOnClick
+    <>
+      <Box sx={{ p: 2, backgroundColor: 'background.paper' }}>
+        <Button variant="contained" startIcon={<AddIcon />} onClick={handleAddCustomer}>
+          Add Customer
+        </Button>
+      </Box>
+      <Paper sx={{ height: 'calc(100vh - 128px)', width: '100%' }}>
+        <DataGrid
+          rows={rows}
+          columns={columns}
+          loading={loading}
+          pageSizeOptions={[10, 25, 50]}
+          initialState={{
+            pagination: {
+              paginationModel: { pageSize: 10 },
+            },
+          }}
+          disableRowSelectionOnClick
+        />
+      </Paper>
+      
+      <CustomerDialog
+        open={dialogOpen}
+        onClose={() => setDialogOpen(false)}
+        onSave={handleSaveCustomer}
+        customer={selectedCustomer}
       />
-    </Paper>
+      
+      <ConfirmDialog
+        open={confirmOpen}
+        title="Delete Customer"
+        message={`Are you sure you want to delete ${customerToDelete?.firstname} ${customerToDelete?.lastname}?`}
+        onConfirm={handleDeleteConfirm}
+        onCancel={() => setConfirmOpen(false)}
+      />
+    </>
   );
 }
