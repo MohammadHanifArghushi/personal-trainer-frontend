@@ -5,6 +5,7 @@ import { Paper, Button, Box, IconButton } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
+import DownloadIcon from '@mui/icons-material/Download';
 import { fetchCustomers, addCustomer, updateCustomer, deleteCustomer } from '../services/api';
 import type { Customer } from '../types';
 import CustomerDialog from './CustomerDialog';
@@ -75,6 +76,39 @@ export default function CustomerList() {
     }
   };
 
+  const handleExportCSV = () => {
+    // we are feltring out the links and buttons and keeping only customer data
+    const csvData = customers.map(({ firstname, lastname, email, phone, streetaddress, postcode, city }) => ({
+      'First Name': firstname,
+      'Last Name': lastname,
+      'Email': email,
+      'Phone': phone,
+      'Street Address': streetaddress,
+      'Postcode': postcode,
+      'City': city,
+    }));
+
+    // converting the data to comma separeated value (csv)
+    const headers = Object.keys(csvData[0] || {});
+    const csvContent = [
+      headers.join(','),
+      ...csvData.map((row) =>
+        headers.map((header) => `"${row[header as keyof typeof row] || ''}"`).join(',')
+      ),
+    ].join('\n');
+
+    // and here we have the download link for the csv file
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', `customers ${new Date().toISOString().split('T')[0]}.csv`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   const columns: GridColDef[] = [
     { field: 'firstname', headerName: 'First Name', width: 150 },
     { field: 'lastname', headerName: 'Last Name', width: 150 },
@@ -120,12 +154,15 @@ export default function CustomerList() {
 
   return (
     <>
-      <Box sx={{ p: 2, backgroundColor: 'background.paper' }}>
+      <Box sx={{ p: 2, backgroundColor: 'background.paper', display: 'flex', gap: 2 }}>
         <Button variant="contained" startIcon={<AddIcon />} onClick={handleAddCustomer}>
           Add Customer
         </Button>
+        <Button variant="outlined" startIcon={<DownloadIcon />} onClick={handleExportCSV}>
+          Export to CSV
+        </Button>
       </Box>
-      <Paper sx={{ height: 'calc(100vh - 128px)', width: '100%' }}>
+      <Paper sx={{ height: 'calc(100vh - 128px)', width: '100%', borderRadius: 0 }}>
         <DataGrid
           rows={rows}
           columns={columns}

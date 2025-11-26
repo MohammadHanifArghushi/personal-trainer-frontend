@@ -127,7 +127,7 @@ export default function TrainingList() {
           Add Training
         </Button>
       </Box>
-      <Paper sx={{ height: 'calc(100vh - 128px)', width: '100%' }}>
+      <Paper sx={{ height: 'calc(100vh - 128px)', width: '100%', borderRadius: 0 }}>
         <DataGrid
           rows={rows}
           columns={columns}
