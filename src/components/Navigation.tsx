@@ -13,6 +13,7 @@ import MenuIcon from '@mui/icons-material/Menu';
 import PeopleIcon from '@mui/icons-material/People';
 import SportsGymnasticsIcon from '@mui/icons-material/SportsGymnastics';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
+import BarChartIcon from '@mui/icons-material/BarChart';
 import { Link as RouterLink, useLocation } from 'react-router-dom';
 
 export default function Navigation() {
@@ -32,6 +33,7 @@ export default function Navigation() {
     { text: 'Customers', path: '/customers', icon: <PeopleIcon /> },
     { text: 'Trainings', path: '/trainings', icon: <SportsGymnasticsIcon /> },
     { text: 'Calendar', path: '/calendar', icon: <CalendarMonthIcon /> },
+    { text: 'Statistics', path: '/statistics', icon: <BarChartIcon /> },
   ];
 
   return (

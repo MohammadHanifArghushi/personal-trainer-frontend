@@ -4,6 +4,7 @@ import Navigation from './components/Navigation';
 import CustomerList from './components/CustomerList';
 import TrainingList from './components/TrainingList';
 import TrainingCalendar from './components/TrainingCalendar';
+import Statistics from './components/Statistics';
 import { theme } from './theme';
 
 function App() {
@@ -18,6 +19,7 @@ function App() {
             <Route path="/customers" element={<CustomerList />} />
             <Route path="/trainings" element={<TrainingList />} />
             <Route path="/calendar" element={<TrainingCalendar />} />
+            <Route path="/statistics" element={<Statistics />} />
           </Routes>
         </Box>
       </Router>
