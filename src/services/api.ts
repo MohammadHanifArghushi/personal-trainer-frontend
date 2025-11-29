@@ -23,6 +23,22 @@ export const fetchTrainings = async () => {
 
 
 export const deleteCustomer = async (customerUrl: string): Promise<void> => {
+  // first we will get all trainings for this customer and delete them
+  // so we don't have trainings with null customer as it will casue issues to calender view
+  try {
+    const trainings = await fetchTrainingsWithCustomers();
+    const customerTrainings = trainings.filter(training => 
+      training.customer && training.customer.id === parseInt(customerUrl.split('/').pop() || '0')
+    );
+    
+    // here we delete all trainings for this specific customer
+    await Promise.all(
+      customerTrainings.map(training => deleteTraining(training.id))
+    );
+  } catch (error) {
+    console.error('Error deleting customer trainings:', error);
+  }
+  // and then at the end we delete the customer
   await axios.delete(customerUrl);
 };
 

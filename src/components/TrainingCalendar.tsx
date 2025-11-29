@@ -3,7 +3,7 @@ import { Calendar, dateFnsLocalizer, Views } from 'react-big-calendar';
 import type { View } from 'react-big-calendar';
 import { format, parse, startOfWeek, getDay } from 'date-fns';
 import { enUS } from 'date-fns/locale/en-US';
-import { Paper, Box } from '@mui/material';
+import { Paper, Box, Typography } from '@mui/material';
 import { fetchTrainingsWithCustomers } from '../services/api';
 import type { TrainingWithCustomer } from '../types';
 import 'react-big-calendar/lib/css/react-big-calendar.css';
@@ -43,7 +43,10 @@ export default function TrainingCalendar() {
       setLoading(true);
       const trainings = await fetchTrainingsWithCustomers();
       
-      const calendarEvents: CalendarEvent[] = trainings.map((training) => {
+      // filtering out trainings without customer data to avoid issues in calendar view
+      const validTrainings = trainings.filter(training => training.customer !== null);
+      
+      const calendarEvents: CalendarEvent[] = validTrainings.map((training) => {
         const startDate = new Date(training.date);
         const endDate = new Date(startDate.getTime() + training.duration * 60000); // we have to get the duration in minutes
         
@@ -88,6 +91,11 @@ export default function TrainingCalendar() {
   return (
     <Box sx={{ height: 'calc(100vh - 64px)', width: '100%' }}>
       <Paper sx={{ height: '100%', width: '100%', borderRadius: 0 }}>
+        {loading && (
+          <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%' }}>
+            <Typography>Loading trainings...</Typography>
+          </Box>
+        )}
         {!loading && (
           <Calendar
             localizer={localizer}
